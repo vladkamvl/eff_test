@@ -4,8 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreTaskRequest;
 use App\Http\Requests\UpdateTaskRequest;
+use App\Http\Resources\TaskResource;
 use App\Models\Task;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Http\Response;
 use OpenApi\Attributes as OA;
 
 class TaskController extends Controller
@@ -18,15 +21,13 @@ class TaskController extends Controller
             new OA\Response(
                 response: 200,
                 description: 'Список задач',
-                content: new OA\JsonContent(type: 'array', items: new OA\Items(ref: '#/components/schemas/Task'))
+                content: new OA\JsonContent(type: 'array', items: new OA\Items(ref: '#/components/schemas/TaskResponse'))
             ),
         ]
     )]
-    public function index(): JsonResponse
+    public function index(): AnonymousResourceCollection
     {
-        $tasks = Task::query()->latest()->get();
-
-        return response()->json($tasks);
+        return TaskResource::collection(Task::query()->latest()->get());
     }
 
     #[OA\Post(
@@ -35,13 +36,13 @@ class TaskController extends Controller
         summary: 'Создать задачу',
         requestBody: new OA\RequestBody(
             required: true,
-            content: new OA\JsonContent(ref: '#/components/schemas/TaskInput')
+            content: new OA\JsonContent(ref: '#/components/schemas/StoreTaskRequest')
         ),
         responses: [
             new OA\Response(
                 response: 201,
                 description: 'Задача создана',
-                content: new OA\JsonContent(ref: '#/components/schemas/Task')
+                content: new OA\JsonContent(ref: '#/components/schemas/TaskResponse')
             ),
             new OA\Response(response: 422, description: 'Ошибка валидации'),
         ]
@@ -50,7 +51,7 @@ class TaskController extends Controller
     {
         $task = Task::query()->create($request->validated());
 
-        return response()->json($task, 201);
+        return (new TaskResource($task))->response()->setStatusCode(201);
     }
 
     #[OA\Get(
@@ -64,14 +65,14 @@ class TaskController extends Controller
             new OA\Response(
                 response: 200,
                 description: 'Данные задачи',
-                content: new OA\JsonContent(ref: '#/components/schemas/Task')
+                content: new OA\JsonContent(ref: '#/components/schemas/TaskResponse')
             ),
             new OA\Response(response: 404, description: 'Задача не найдена'),
         ]
     )]
-    public function show(Task $task): JsonResponse
+    public function show(Task $task): TaskResource
     {
-        return response()->json($task);
+        return new TaskResource($task);
     }
 
     #[OA\Put(
@@ -83,23 +84,23 @@ class TaskController extends Controller
         ],
         requestBody: new OA\RequestBody(
             required: true,
-            content: new OA\JsonContent(ref: '#/components/schemas/TaskInput')
+            content: new OA\JsonContent(ref: '#/components/schemas/UpdateTaskRequest')
         ),
         responses: [
             new OA\Response(
                 response: 200,
                 description: 'Задача обновлена',
-                content: new OA\JsonContent(ref: '#/components/schemas/Task')
+                content: new OA\JsonContent(ref: '#/components/schemas/TaskResponse')
             ),
             new OA\Response(response: 422, description: 'Ошибка валидации'),
             new OA\Response(response: 404, description: 'Задача не найдена'),
         ]
     )]
-    public function update(UpdateTaskRequest $request, Task $task): JsonResponse
+    public function update(UpdateTaskRequest $request, Task $task): TaskResource
     {
         $task->update($request->validated());
 
-        return response()->json($task);
+        return new TaskResource($task);
     }
 
     #[OA\Delete(
@@ -114,7 +115,7 @@ class TaskController extends Controller
             new OA\Response(response: 404, description: 'Задача не найдена'),
         ]
     )]
-    public function destroy(Task $task)
+    public function destroy(Task $task): Response
     {
         $task->delete();
 

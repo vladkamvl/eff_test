@@ -8,7 +8,7 @@
     "servers": [
         {
             "url": "http://127.0.0.1:8000",
-            "description": "Локальный сервер"
+            "description": "Сервер API"
         }
     ],
     "paths": {
@@ -27,7 +27,7 @@
                                 "schema": {
                                     "type": "array",
                                     "items": {
-                                        "$ref": "#/components/schemas/Task"
+                                        "$ref": "#/components/schemas/TaskResponse"
                                     }
                                 }
                             }
@@ -46,7 +46,7 @@
                     "content": {
                         "application/json": {
                             "schema": {
-                                "$ref": "#/components/schemas/TaskInput"
+                                "$ref": "#/components/schemas/StoreTaskRequest"
                             }
                         }
                     }
@@ -57,7 +57,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/Task"
+                                    "$ref": "#/components/schemas/TaskResponse"
                                 }
                             }
                         }
@@ -91,7 +91,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/Task"
+                                    "$ref": "#/components/schemas/TaskResponse"
                                 }
                             }
                         }
@@ -122,7 +122,7 @@
                     "content": {
                         "application/json": {
                             "schema": {
-                                "$ref": "#/components/schemas/TaskInput"
+                                "$ref": "#/components/schemas/UpdateTaskRequest"
                             }
                         }
                     }
@@ -133,7 +133,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/Task"
+                                    "$ref": "#/components/schemas/TaskResponse"
                                 }
                             }
                         }
@@ -175,7 +175,63 @@
     },
     "components": {
         "schemas": {
-            "Task": {
+            "StoreTaskRequest": {
+                "required": [
+                    "title",
+                    "status"
+                ],
+                "properties": {
+                    "title": {
+                        "type": "string",
+                        "example": "Купить молоко",
+                        "maxLength": 255
+                    },
+                    "description": {
+                        "type": "string",
+                        "example": "2 литра, 3.2%",
+                        "nullable": true
+                    },
+                    "status": {
+                        "type": "string",
+                        "example": "pending",
+                        "enum": [
+                            "pending",
+                            "in_progress",
+                            "completed"
+                        ]
+                    }
+                },
+                "type": "object"
+            },
+            "UpdateTaskRequest": {
+                "required": [
+                    "title",
+                    "status"
+                ],
+                "properties": {
+                    "title": {
+                        "type": "string",
+                        "example": "Купить молоко",
+                        "maxLength": 255
+                    },
+                    "description": {
+                        "type": "string",
+                        "example": "2 литра, 3.2%",
+                        "nullable": true
+                    },
+                    "status": {
+                        "type": "string",
+                        "example": "pending",
+                        "enum": [
+                            "pending",
+                            "in_progress",
+                            "completed"
+                        ]
+                    }
+                },
+                "type": "object"
+            },
+            "TaskResponse": {
                 "required": [
                     "id",
                     "title",
@@ -213,34 +269,6 @@
                     "updated_at": {
                         "type": "string",
                         "format": "date-time"
-                    }
-                },
-                "type": "object"
-            },
-            "TaskInput": {
-                "required": [
-                    "title",
-                    "status"
-                ],
-                "properties": {
-                    "title": {
-                        "type": "string",
-                        "example": "Купить молоко",
-                        "maxLength": 255
-                    },
-                    "description": {
-                        "type": "string",
-                        "example": "2 литра, 3.2%",
-                        "nullable": true
-                    },
-                    "status": {
-                        "type": "string",
-                        "example": "pending",
-                        "enum": [
-                            "pending",
-                            "in_progress",
-                            "completed"
-                        ]
                     }
                 },
                 "type": "object"

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\TaskStatus;
 use Illuminate\Database\Eloquent\Model;
 
 class Task extends Model
@@ -10,5 +11,9 @@ class Task extends Model
         'title',
         'description',
         'status',
+    ];
+
+    protected $casts = [
+        'status' => TaskStatus::class,
     ];
 }
